@@ -16,6 +16,7 @@ A.R.I.S.E. is a lightweight customer follow-through workspace for small business
 - Team invitations, workspace switching, owner/admin/member roles, and commitment assignments.
 - Workspace and per-commitment activity history for creation, edits, assignments, completion, reopening, and deletion.
 - Monthly deadline calendar with a selected-day agenda, overdue list, and assignment and status filters.
+- Private, revocable iCalendar subscriptions for Google Calendar and Outlook.
 - Responsive layout and a progressive web app manifest/service worker for installation and app-shell caching.
 
 ## Set up the database
@@ -42,6 +43,12 @@ Deploy `supabase/functions/arise-send-invitation` with JWT gateway verification 
 ## Activity history
 
 Apply `activity-setup.sql` after `team-setup.sql`. Database triggers record future commitment changes. Workspace members can read their own workspace's history and cannot modify it through the app API. Edit records list changed field names without storing note contents. Existing changes are not backfilled.
+
+## Calendar subscriptions
+
+Apply `calendar-sync-setup.sql` and deploy `supabase/functions/arise-calendar-feed` with JWT verification disabled. The feed authenticates using a private, unguessable subscription token and checks current workspace membership. Users create, replace, and revoke their own links in Calendar → Google / Outlook. Open commitments are included by default only when assigned to the user. An explicit workspace option includes all open commitments. Changing scope replaces the link.
+
+Subscriptions are read-only. Google and Outlook decide when to refresh. Editing events in those calendars does not change A.R.I.S.E. Treat the URL as a secret and revoke it if shared accidentally.
 
 ## Deadline email reminders
 

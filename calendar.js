@@ -50,6 +50,7 @@ function renderCalendar(container) {
       <label>Status <select id="calStatus"><option value="open" ${calendarStatus==='open'?'selected':''}>Open</option><option value="all" ${calendarStatus==='all'?'selected':''}>All</option><option value="done" ${calendarStatus==='done'?'selected':''}>Fulfilled</option></select></label>
       <button class="btn ${calendarMode==='month'?'':'secondary'}" id="calMonthMode">Calendar</button>
       <button class="btn ${calendarMode==='overdue'?'':'secondary'}" id="calLateMode">Overdue (${overdue.length})</button>
+      <button class="btn secondary" id="calSync">Google / Outlook</button>
     </div>
     ${calendarMode==='month'?`<div class="cal-header"><h3>${esc(first.toLocaleDateString(undefined,{month:'long',year:'numeric'}))}</h3>
       <div class="commitment-actions"><button class="btn secondary" id="calPrev" aria-label="Previous month">‹</button>
@@ -62,6 +63,7 @@ function renderCalendar(container) {
   $('calStatus').onchange=e=>{calendarStatus=e.target.value;renderCalendar(container);};
   $('calMonthMode').onclick=()=>{calendarMode='month';renderCalendar(container);};
   $('calLateMode').onclick=()=>{calendarMode='overdue';if(calendarStatus==='done')calendarStatus='open';renderCalendar(container);};
+  $('calSync').onclick=openCalendarSync;
   if(calendarMode==='month') {
     $('calPrev').onclick=()=>calendarMove(-1); $('calNext').onclick=()=>calendarMove(1);
     $('calToday').onclick=()=>{const now=calendarDate(today);calendarMonth=new Date(now.getFullYear(),now.getMonth(),1,12);calendarDay=today;renderCalendar(container);};
