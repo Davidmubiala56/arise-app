@@ -12,7 +12,7 @@ const $=id=>document.getElementById(id); let user=null, organization=null, rows=
       try { org=await resolveWorkspace(u); }
       catch(error){showAuth('login');showMessage('Workspace setup failed: '+error.message);return}
       organization=org;$('orgName').textContent=org.name;$('userAvatar').textContent=(u.email||'A').slice(0,1).toUpperCase();$('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('todayLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
-      await loadTeamContext();await loadReminderPreference();await loadRows();navigate('overview');
+      await loadTeamContext();await loadReminderPreference();await loadRows();navigate(new URLSearchParams(location.search).has('billing')?'account':'overview');
     }
     async function loadRows(){if(!organization)return;const {data,error}=await supabaseClient.from('commitments').select('*').eq('organization_id',organization.id).order('deadline',{ascending:true});if(error){contentError('Could not load commitments',error.message);return}rows=(data||[]).map(r=>({...r,status:r.fulfilled?'Fulfilled':'In progress'}));render()}
     function contentError(title,msg){$('pageContent').innerHTML=`<section class="panel"><h3>${esc(title)}</h3><p class="muted">${esc(msg)}</p><p class="muted">Confirm the Supabase tables and policies are installed from <code>supabase-setup.sql</code>.</p></section>`}

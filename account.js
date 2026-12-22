@@ -29,12 +29,15 @@ async function exportMyData() {
 }
 async function renderAccount(container) {
   container.innerHTML=`<section class="panel"><h3>Account</h3><p class="muted">Signed in as ${esc(user.email)}</p>
+    <h3>Workspace billing</h3><div id="billingControls" role="status"></div>
+    <h3>Data export</h3>
     <button class="btn secondary" id="exportAccount">Export my data</button>
     <p class="muted">Downloads your profile, workspace memberships, accessible commitments you created or are assigned to, and your recorded activity.</p>
     <h3>Account deletion</h3><p class="muted">Submit a request for review. Workspace ownership and shared records may need to be transferred or retained before deletion.</p>
     <div id="deletionControls"></div><p id="accountStatus" class="muted" role="status"></p>
     <p><a href="./privacy.html" target="_blank" rel="noopener">Privacy information</a></p></section>`;
   $('exportAccount').onclick=exportMyData;
+  renderBilling();
   await updateDeletionControls();
 }
 async function updateDeletionControls() {

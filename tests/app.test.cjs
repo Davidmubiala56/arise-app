@@ -10,7 +10,7 @@ test('application scripts parse and local assets exist',()=>{
   const html=read('index.html');
   assert.ok(!html.includes('<script>'), 'Inline scripts are blocked by CSP');
   assert.ok(html.includes("script-src 'self'"));
-  for(const file of ['app.js','account.js','activity.js','calendar.js','calendar-sync.js','team.js','reminders.js','diagnostics.js','sw.js']) {
+  for(const file of ['app.js','account.js','billing.js','activity.js','calendar.js','calendar-sync.js','team.js','reminders.js','diagnostics.js','sw.js']) {
     new vm.Script(read(file));
   }
   for(const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
