@@ -17,6 +17,8 @@ A.R.I.S.E. is a lightweight customer follow-through workspace for small business
 - Workspace and per-commitment activity history for creation, edits, assignments, completion, reopening, and deletion.
 - Monthly deadline calendar with a selected-day agenda, overdue list, and assignment and status filters.
 - Private, revocable iCalendar subscriptions for Google Calendar and Outlook.
+- Account data exports, deletion requests, and privacy information.
+- Automated application checks, scheduled public health checks, and limited error diagnostics.
 - Responsive layout and a progressive web app manifest/service worker for installation and app-shell caching.
 
 ## Set up the database
@@ -34,7 +36,15 @@ The SQL creates the organization and commitment tables, indexes, `updated_at` tr
 
 ## Current product limits
 
-Customers are derived from commitment records. File attachments, audit trails, billing, and external calendar integration are not yet included. The service worker caches the app shell only. Live customer data still requires a connection.
+Customers are derived from commitment records. File attachments and billing are not yet included. Calendar subscriptions are read-only. The service worker caches the app shell only. Live customer data still requires a connection.
+
+## Launch preparation
+
+Apply `launch-safeguards.sql` and `diagnostics-setup.sql` after the other setup scripts. Run `node --test tests/*.test.cjs` with Node 24. The SQL in `tests/security-checks.sql` verifies workspace isolation with rolled-back sample writes and requires two isolated workspaces. Run it in staging.
+
+The browser SDK is vendored in `vendor/` with its license. Version 2.121.0 was extracted from the official npm package after verifying its SHA-512 integrity.
+
+See `LAUNCH-PLAN.md` for release gates, billing proposals, and account deletion operations. The account deletion button creates a request for administrative review.
 
 ## Team management
 
