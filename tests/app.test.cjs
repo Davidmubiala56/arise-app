@@ -52,7 +52,10 @@ test('classic browser scripts initialize together without global collisions',()=
   context.window=context;
   vm.createContext(context);
   for(const file of ['supabase.js','captcha.js','reminders.js','team.js','activity.js','calendar.js',
-    'calendar-sync.js','account.js','app.js','diagnostics.js']) vm.runInContext(read(file),context,{filename:file});
+    'calendar-sync.js','account.js','app.js','diagnostics.js']) {
+    const code=file==='captcha.js'?read(file).replace(/const ARISE_TURNSTILE_SITE_KEY = '[^']*';/,"const ARISE_TURNSTILE_SITE_KEY = '';"):read(file);
+    vm.runInContext(code,context,{filename:file});
+  }
 });
 
 test('private launch controls and pinned assets remain present',()=>{

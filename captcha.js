@@ -1,5 +1,5 @@
 // Public Cloudflare Turnstile site key. Keep the secret key in Supabase only.
-const ARISE_TURNSTILE_SITE_KEY = '';
+const ARISE_TURNSTILE_SITE_KEY = '0x4AAAAAAG7pTfSKk7NVCZG4';
 let ariseCaptchaToken = '', ariseCaptchaWidget = null, ariseCaptchaMode = '', ariseCaptchaLoading = false;
 
 function prepareAuthCaptcha(mode) {

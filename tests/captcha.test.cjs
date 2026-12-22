@@ -4,9 +4,10 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'../captcha.js'),'utf8');
+const withKey=key=>source.replace(/const ARISE_TURNSTILE_SITE_KEY = '[^']*';/,`const ARISE_TURNSTILE_SITE_KEY = '${key}';`);
 
 test('unconfigured CAPTCHA leaves existing authentication available',()=>{
-  const ctx={}; vm.runInNewContext(source,ctx);
+  const ctx={}; vm.runInNewContext(withKey(''),ctx);
   assert.equal(ctx.authCaptchaReady(),true);
   assert.equal(ctx.authCaptchaOptions().captchaToken,undefined);
 });
@@ -18,7 +19,7 @@ test('configured CAPTCHA requires a fresh token for each request',()=>{
   const document={getElementById(id){return id==='authCaptcha'?box:id==='authCaptchaStatus'?status:button;}};
   const window={turnstile:{render(selector,options){callbacks=options;return 1;},remove(){removed++;},reset(){resets++;}}};
   const ctx={document,window};
-  vm.runInNewContext(source.replace("SITE_KEY = ''","SITE_KEY = 'public-test-site-key'"),ctx);
+  vm.runInNewContext(withKey('public-test-site-key'),ctx);
   assert.equal(ctx.authCaptchaReady(),false);
   callbacks.callback('test-token');
   assert.equal(ctx.authCaptchaOptions().captchaToken,'test-token');
