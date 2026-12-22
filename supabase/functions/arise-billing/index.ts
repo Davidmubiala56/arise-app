@@ -14,7 +14,7 @@ function config() {
     team:env('STRIPE_PRICE_TEAM') || (mode==='live'?'price_1UpIM6FNGs3YgiQfsuInDtXT':'')
   };
   if (!['test','live'].includes(mode) ||
-      !key.startsWith(`sk_${mode}_`) || !secret.startsWith('whsec_') ||
+      !(key.startsWith(`sk_${mode}_`) || key.startsWith(`rk_${mode}_`)) || !secret.startsWith('whsec_') ||
       !Object.values(prices).every(p=>/^price_[A-Za-z0-9]+$/.test(p)) || prices.pro===prices.team) return null;
   return {mode,key,secret,prices};
 }
