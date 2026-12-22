@@ -14,6 +14,7 @@ A.R.I.S.E. is a lightweight customer follow-through workspace for small business
 - Basic completion and priority insights.
 - In-app deadline reminders and optional daily email digests.
 - Team invitations, workspace switching, owner/admin/member roles, and commitment assignments.
+- Workspace and per-commitment activity history for creation, edits, assignments, completion, reopening, and deletion.
 - Responsive layout and a progressive web app manifest/service worker for installation and app-shell caching.
 
 ## Set up the database
@@ -36,6 +37,10 @@ Customers are derived from commitment records. File attachments, audit trails, b
 ## Team management
 
 Deploy `supabase/functions/arise-send-invitation` with JWT gateway verification disabled. The function validates the caller's Supabase session and checks workspace permissions before sending through the existing `RESEND_API_KEY` secret. Owners can invite and manage admins and members. Admins can invite members. Invitations expire after seven days and require the invited, confirmed email account. Members can work on commitments in their workspace. Owners can remove members and change roles. Invitation links can also be shared securely if email fails.
+
+## Activity history
+
+Apply `activity-setup.sql` after `team-setup.sql`. Database triggers record future commitment changes. Workspace members can read their own workspace's history and cannot modify it through the app API. Edit records list changed field names without storing note contents. Existing changes are not backfilled.
 
 ## Deadline email reminders
 
