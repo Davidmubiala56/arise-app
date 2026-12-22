@@ -13,6 +13,7 @@ A.R.I.S.E. is a lightweight customer follow-through workspace for small business
 - Search, status filters, deadline sorting, urgency cues, and a summary dashboard.
 - Basic completion and priority insights.
 - In-app deadline reminders and optional daily email digests.
+- Team invitations, workspace switching, owner/admin/member roles, and commitment assignments.
 - Responsive layout and a progressive web app manifest/service worker for installation and app-shell caching.
 
 ## Set up the database
@@ -22,7 +23,7 @@ A.R.I.S.E. is a lightweight customer follow-through workspace for small business
 3. In Supabase Auth, enable email/password. If email confirmation is enabled, confirm the signup email before signing in.
 4. Serve this folder from localhost or HTTPS. For example, open it in VS Code and run a local static server/Live Server on `index.html`. PWA install and service workers require localhost or HTTPS; opening the file directly will not enable them.
 
-The SQL creates the organization and commitment tables, indexes, `updated_at` trigger, and row-level security policies. Those policies restrict commitment access to authenticated members of the matching organization. The included frontend currently creates one owner workspace per account; team invitations and roles beyond initial ownership are not yet exposed in the UI.
+The SQL creates the organization and commitment tables, indexes, `updated_at` trigger, and row-level security policies. Those policies restrict commitment access to authenticated members of the matching organization. Apply `team-setup.sql` once to enable team management.
 
 ## Configure Supabase
 
@@ -30,7 +31,11 @@ The SQL creates the organization and commitment tables, indexes, `updated_at` tr
 
 ## Current product limits
 
-This version is a working foundation, not a full CRM. Customers are derived from commitment records. Team invitations, file attachments, audit trails, billing, and external calendar integration are not yet included. The service worker caches the app shell only. Live customer data still requires a connection.
+Customers are derived from commitment records. File attachments, audit trails, billing, and external calendar integration are not yet included. The service worker caches the app shell only. Live customer data still requires a connection.
+
+## Team management
+
+Deploy `supabase/functions/arise-send-invitation` with JWT gateway verification disabled. The function validates the caller's Supabase session and checks workspace permissions before sending through the existing `RESEND_API_KEY` secret. Owners can invite and manage admins and members. Admins can invite members. Invitations expire after seven days and require the invited, confirmed email account. Members can work on commitments in their workspace. Owners can remove members and change roles. Invitation links can also be shared securely if email fails.
 
 ## Deadline email reminders
 
