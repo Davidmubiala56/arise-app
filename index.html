@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://elwmtxepgqanjrpgaouq.supabase.co wss://elwmtxepgqanjrpgaouq.supabase.co; img-src 'self' data: blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://elwmtxepgqanjrpgaouq.supabase.co wss://elwmtxepgqanjrpgaouq.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; img-src 'self' data: blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102b27">
@@ -27,6 +27,7 @@
       <div id="signupFields"><div class="field"><label for="businessName">Business name</label><input id="businessName" autocomplete="organization" placeholder="Northstar Studio"></div><div class="field"><label for="signupEmail">Work email</label><input id="signupEmail" type="email" autocomplete="email" placeholder="you@company.com"></div><div class="field"><label for="signupPassword">Password</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div><button class="btn full" id="signupBtn">Create workspace</button><p style="margin-bottom:0">Already have an account? <button class="auth-link" id="toLogin">Sign in</button></p></div>
       <div id="loginFields" class="hidden"><div class="field"><label for="loginEmail">Work email</label><input id="loginEmail" type="email" autocomplete="email" placeholder="you@company.com"></div><div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password"></div><button class="btn full" id="loginBtn">Sign in</button><p><button class="auth-link" id="forgotPassword">Forgot your password?</button></p><p style="margin-bottom:0">New to A.R.I.S.E.? <button class="auth-link" id="toSignup">Create a workspace</button></p></div>      <div id="resetRequestFields" class="hidden"><div class="field"><label for="resetEmail">Work email</label><input id="resetEmail" type="email" autocomplete="email" placeholder="you@company.com"></div><button class="btn full" id="sendResetBtn">Send reset link</button><p style="margin-bottom:0"><button class="auth-link" id="backToLogin">Back to sign in</button></p></div>
       <div id="newPasswordFields" class="hidden"><div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"></div><div class="field"><label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Enter it again"></div><button class="btn full" id="savePasswordBtn">Update password</button></div>
+      <div id="authCaptcha" class="hidden"><div id="authCaptchaWidget"></div><p id="authCaptchaStatus" class="muted" role="status"></p></div>
       <p id="authMessage" class="message" role="status"></p><p class="muted" style="font-size:12px;margin-bottom:0"><a href="./privacy.html">Privacy information</a></p>
     </div></div>
   </section>
@@ -37,6 +38,7 @@
   <div id="modalRoot"></div>
   <script src="vendor/supabase-2.121.0.js"></script>
   <script src="supabase.js"></script>
+  <script src="captcha.js?v=1"></script>
   <script src="reminders.js"></script>
   <script src="team.js"></script>
   <script src="activity.js"></script>
@@ -44,7 +46,7 @@
   <script src="calendar-sync.js?v=8"></script>
   <script src="billing.js?v=1"></script>
   <script src="account.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
   <script src="diagnostics.js?v=1"></script>
 
 </body>

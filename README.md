@@ -44,6 +44,10 @@ Apply `launch-safeguards.sql` and `diagnostics-setup.sql` after the other setup 
 
 Apply `commitment-integrity.sql` after `team-setup.sql` to prevent changes to a commitment's identity, creator, workspace, and creation time.
 
+## Turnstile authentication protection
+
+Create a Cloudflare Turnstile widget for `ariseflow.org` and any other hostname that serves the app. Set its public site key in `captcha.js` as `ARISE_TURNSTILE_SITE_KEY` and deploy the frontend. Keep the secret key private in Supabase Authentication → Attack Protection, select Turnstile, and enable CAPTCHA. Test sign-up, sign-in, and password reset after enabling it. The app runs without CAPTCHA while the site key is empty, so leave the Supabase toggle off until the frontend is configured. See the [Supabase CAPTCHA guide](https://supabase.com/docs/guides/auth/auth-captcha).
+
 The browser SDK is vendored in `vendor/` with its license. Version 2.121.0 was extracted from the official npm package after verifying its SHA-512 integrity.
 
 See `LAUNCH-PLAN.md` for release gates, billing proposals, and account deletion operations. The account deletion button creates a request for administrative review.

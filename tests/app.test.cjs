@@ -10,7 +10,7 @@ test('application scripts parse and local assets exist',()=>{
   const html=read('index.html');
   assert.ok(!html.includes('<script>'), 'Inline scripts are blocked by CSP');
   assert.ok(html.includes("script-src 'self'"));
-  for(const file of ['app.js','account.js','billing.js','activity.js','calendar.js','calendar-sync.js','team.js','reminders.js','diagnostics.js','sw.js']) {
+  for(const file of ['app.js','captcha.js','account.js','billing.js','activity.js','calendar.js','calendar-sync.js','team.js','reminders.js','diagnostics.js','sw.js']) {
     new vm.Script(read(file));
   }
   for(const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
@@ -51,7 +51,7 @@ test('classic browser scripts initialize together without global collisions',()=
     addEventListener(){}};
   context.window=context;
   vm.createContext(context);
-  for(const file of ['supabase.js','reminders.js','team.js','activity.js','calendar.js',
+  for(const file of ['supabase.js','captcha.js','reminders.js','team.js','activity.js','calendar.js',
     'calendar-sync.js','account.js','app.js','diagnostics.js']) vm.runInContext(read(file),context,{filename:file});
 });
 
