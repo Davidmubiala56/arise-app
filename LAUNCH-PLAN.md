@@ -10,6 +10,12 @@
 6. Run load tests against a separate staging project. Review database indexes, pagination, email quotas, and function limits.
 7. Invite a small group of businesses, collect feedback, and expand gradually.
 
+## Security review status
+
+Workspace isolation and commitment identity checks passed in staging. Stripe sandbox checkout, portal creation, cancellation, and webhook processing were verified. Production checkout and plan enforcement remain disabled.
+
+Production CAPTCHA is currently off. Integrate the chosen CAPTCHA provider's public site key and pass tokens for sign-up, sign-in, and password resets before enabling Supabase CAPTCHA. Review the localhost redirect allowance before public launch. Rotate the previously exposed live Stripe webhook signing secret and update the production Edge Function secret privately.
+
 The repository includes CI checks and a scheduled public-site health check. GitHub Actions must be enabled, and repository notification settings determine who receives failure alerts.
 
 ## Monetization hypotheses

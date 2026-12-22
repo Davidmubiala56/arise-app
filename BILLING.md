@@ -11,7 +11,7 @@ Set these Supabase Edge Function secrets privately. Never commit secret keys or 
 | Name | Value |
 | --- | --- |
 | `STRIPE_MODE` | `live` for production, `test` for isolated staging |
-| `STRIPE_SECRET_KEY` | Matching Stripe secret key (`sk_live_…` or `sk_test_…`) |
+| `STRIPE_SECRET_KEY` | Matching Stripe secret or restricted key (`sk_live_…`, `sk_test_…`, `rk_live_…`, or `rk_test_…`) with the permissions required by billing |
 | `STRIPE_WEBHOOK_SECRET` | Signing secret (`whsec_…`) for this endpoint and mode |
 | `STRIPE_PRICE_PRO` | Matching recurring price ID for Pro, optional for the configured live catalog |
 | `STRIPE_PRICE_TEAM` | Matching recurring price ID for Team, optional for the configured live catalog |

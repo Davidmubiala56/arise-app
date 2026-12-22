@@ -22,6 +22,18 @@ begin
     insert into public.commitments(organization_id,user_id,title,customer_name,deadline)
       values(own_org,actor,'Security verification','Verification',current_date) returning id into item;
     update public.commitments set title='Security verification updated',assigned_to=actor,fulfilled=true where id=item;
+    begin
+      update public.commitments set organization_id=other_org where id=item;
+      raise exception 'Commitment workspace change unexpectedly succeeded';
+    exception when check_violation then
+      if SQLERRM <> 'Commitment identity cannot be changed' then raise; end if;
+    end;
+    begin
+      update public.commitments set user_id=gen_random_uuid() where id=item;
+      raise exception 'Commitment creator change unexpectedly succeeded';
+    exception when check_violation then
+      if SQLERRM <> 'Commitment identity cannot be changed' then raise; end if;
+    end;
     delete from public.commitments where id=item;
     select count(distinct action) into n from public.commitment_activity where commitment_id=item;
     if n<>5 then raise exception 'Activity events missing'; end if;

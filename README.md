@@ -42,6 +42,8 @@ Customers are derived from commitment records. File attachments and billing are 
 
 Apply `launch-safeguards.sql` and `diagnostics-setup.sql` after the other setup scripts. Run `node --test tests/*.test.cjs` with Node 24. The SQL in `tests/security-checks.sql` verifies workspace isolation with rolled-back sample writes and requires two isolated workspaces. Run it in staging.
 
+Apply `commitment-integrity.sql` after `team-setup.sql` to prevent changes to a commitment's identity, creator, workspace, and creation time.
+
 The browser SDK is vendored in `vendor/` with its license. Version 2.121.0 was extracted from the official npm package after verifying its SHA-512 integrity.
 
 See `LAUNCH-PLAN.md` for release gates, billing proposals, and account deletion operations. The account deletion button creates a request for administrative review.
