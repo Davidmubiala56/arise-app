@@ -15,6 +15,7 @@ A.R.I.S.E. is a lightweight customer follow-through workspace for small business
 - In-app deadline reminders and optional daily email digests.
 - Team invitations, workspace switching, owner/admin/member roles, and commitment assignments.
 - Workspace and per-commitment activity history for creation, edits, assignments, completion, reopening, and deletion.
+- Monthly deadline calendar with a selected-day agenda, overdue list, and assignment and status filters.
 - Responsive layout and a progressive web app manifest/service worker for installation and app-shell caching.
 
 ## Set up the database
