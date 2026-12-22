@@ -1,5 +1,21 @@
 let teamMembers = [], workspaces = [], currentRole = null;
 const inviteToken = () => new URLSearchParams(location.search).get('invite');
+document.addEventListener('DOMContentLoaded', () => {
+  if (!inviteToken()) return;
+  const originalShowAuth=showAuth;
+  showAuth=(mode,...args)=>{
+    originalShowAuth(mode,...args);
+    if(mode==='signup') {
+      $('authTitle').textContent='Create your account';
+      $('authSub').textContent='Use the email address that received the invitation.';
+    }
+  };
+  $('businessName').parentElement.classList.add('hidden');
+  $('signupBtn').textContent='Create account';
+  $('signupBtn').addEventListener('click',()=>{
+    $('businessName').value=$('signupEmail').value.trim().split('@')[0] || 'Teammate';
+  },true);
+});
 async function resolveWorkspace(u) {
   const token=inviteToken();
   if(token) {
