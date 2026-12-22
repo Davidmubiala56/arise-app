@@ -1,5 +1,5 @@
-const CACHE_NAME = 'arise-shell-v8';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './supabase.js', './reminders.js', './team.js', './activity.js', './calendar.js', './calendar.css', './calendar-sync.js'];
+const CACHE_NAME = 'arise-shell-v9';
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './supabase.js', './reminders.js', './team.js', './activity.js', './calendar.js?v=8', './calendar.css', './calendar-sync.js?v=8'];
 const APP_SHELL_PATHS = new Set(APP_SHELL.map(path => new URL(path, self.location.href).pathname));
 
 self.addEventListener('install', event => {
