@@ -14,6 +14,8 @@ Deno.serve(async (req: Request) => {
   const verified = await db.rpc("arise_verify_reminder_secret", { candidate: secret });
   if (verified.error || verified.data !== true) return reply(401, { error: "Unauthorized" });
   const key = Deno.env.get("RESEND_API_KEY");
+  const options = await req.json().catch(() => null);
+  if (options?.check === true) return reply(200, { configured: Boolean(key) });
   if (!key) return reply(503, { error: "Email provider not configured" });
   const now = new Date();
   if (now.getUTCHours() < 8) return reply(200, { skipped: "Before 08:00 UTC" });
