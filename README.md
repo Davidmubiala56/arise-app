@@ -12,6 +12,7 @@ A.R.I.S.E. is a lightweight customer follow-through workspace for small business
 - Customer overview assembled from tracked commitments.
 - Search, status filters, deadline sorting, urgency cues, and a summary dashboard.
 - Basic completion and priority insights.
+- In-app deadline reminders and optional daily email digests.
 - Responsive layout and a progressive web app manifest/service worker for installation and app-shell caching.
 
 ## Set up the database
@@ -29,4 +30,10 @@ The SQL creates the organization and commitment tables, indexes, `updated_at` tr
 
 ## Current product limits
 
-This version is a working foundation, not a full CRM: customers are derived from commitment records, and there is no team invitation flow, email notification, file attachment, audit trail, billing, or external calendar integration yet. The service worker caches the app shell only; live customer data still requires a connection.
+This version is a working foundation, not a full CRM. Customers are derived from commitment records. Team invitations, file attachments, audit trails, billing, and external calendar integration are not yet included. The service worker caches the app shell only. Live customer data still requires a connection.
+
+## Deadline email reminders
+
+Apply `reminders-setup.sql`, deploy `supabase/functions/arise-deadline-reminders` with JWT verification disabled, then apply `reminders-schedule.sql` for the configured project. The function authenticates scheduled requests with a secret stored in Supabase Vault. Set `RESEND_API_KEY` in Supabase Edge Function secrets using a sending key restricted to `ariseflow.org`. Never put this key in client files or Git.
+
+Each member can opt in under Reminders. The hourly schedule sends at most one digest per workspace per UTC day, starting at 08:00 UTC, when open commitments are overdue or due within three days. Failed sends are retried on later hourly runs. No email is sent before the key is configured or without opt-in.
