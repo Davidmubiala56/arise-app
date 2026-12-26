@@ -6,6 +6,25 @@ const cors = { 'Access-Control-Allow-Origin':'https://ariseflow.org',
 const reply = (status:number, body:unknown) => new Response(JSON.stringify(body), {status,headers:cors});
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const env = (name:string) => Deno.env.get(name) || '';
+const maxWebhookBytes = 1_000_000;
+
+async function readWebhookBody(req:Request):Promise<string|null> {
+  const length=req.headers.get('content-length');
+  if (length && /^\d+$/.test(length) && Number(length)>maxWebhookBytes) return null;
+  if (!req.body) return '';
+  const reader=req.body.getReader(), decoder=new TextDecoder();
+  let bytes=0, raw='';
+  try {
+    while (true) {
+      const {done,value}=await reader.read();
+      if (done) break;
+      bytes+=value.byteLength;
+      if (bytes>maxWebhookBytes) { await reader.cancel(); return null; }
+      raw+=decoder.decode(value,{stream:true});
+    }
+    return raw+decoder.decode();
+  } finally { reader.releaseLock(); }
+}
 
 function config() {
   const mode = env('STRIPE_MODE'), key = env('STRIPE_SECRET_KEY'), secret = env('STRIPE_WEBHOOK_SECRET');
@@ -51,8 +70,9 @@ Deno.serve(async req=>{
   try {
     if (signature) {
       if (!cfg) return reply(503,{error:'Billing not configured'});
-      const raw=await req.text();
-      if (raw.length>1000000 || !await validSignature(raw,signature,cfg.secret)) return reply(400,{error:'Invalid signature'});
+      const raw=await readWebhookBody(req);
+      if (raw===null) return reply(413,{error:'Webhook too large'});
+      if (!await validSignature(raw,signature,cfg.secret)) return reply(400,{error:'Invalid signature'});
       const event=JSON.parse(raw);
       if (event.livemode !== (cfg.mode==='live')) return reply(400,{error:'Wrong mode'});
       if (!['customer.subscription.created','customer.subscription.updated','customer.subscription.deleted'].includes(event.type)) return reply(200,{received:true});
@@ -61,7 +81,11 @@ Deno.serve(async req=>{
       // Fetch current state to handle delayed or out-of-order delivery.
       const sub=await stripe(`subscriptions/${id}`,cfg.key);
       const org=sub.metadata?.organization_id, customer=sub.customer, price=sub.items?.data?.[0]?.price?.id;
-      const plan=Object.keys(cfg.prices).find(p=>cfg.prices[p]===price);
+      // The temporary $1 live price is restricted to the owner's canary workspace.
+      // Webhooks must recognize it too, or Stripe's valid test subscription events
+      // are rejected before they can update that workspace's billing state.
+      const plan=price==='price_1UqDNpFNGs3YgiQfzomtppmB' && org==='dd731b28-ee43-4d21-bb35-3fc213a17fd5'
+        ? 'pro' : Object.keys(cfg.prices).find(p=>cfg.prices[p]===price);
       if (!uuid.test(org||'') || !/^cus_[A-Za-z0-9]+$/.test(customer||'') || !plan || sub.livemode!==(cfg.mode==='live')) return reply(400,{error:'Unknown subscription'});
       const {error}=await admin.rpc('arise_billing_event',{event_id:event.id,org,customer_id:customer,
         subscription_id:id,subscription_status:sub.status,subscription_plan:plan});
@@ -88,9 +112,12 @@ Deno.serve(async req=>{
     }
     if (env('STRIPE_BILLING_ENABLED')!=='true') return reply(503,{error:'Checkout is disabled'});
     if (body.action!=='checkout' || !['pro','team'].includes(body.plan)) return reply(400,{error:'Invalid request'});
-    const plan=body.plan, price=await stripe(`prices/${cfg.prices[plan]}`,cfg.key);
+    const plan=body.plan;
+    const priceId=cfg.prices[plan];
+    const expectedAmount=plan==='pro'?900:2900;
+    const price=await stripe(`prices/${priceId}`,cfg.key);
     if (price.livemode!==(cfg.mode==='live') || !price.active || price.currency!=='usd' ||
-        price.unit_amount!==(plan==='pro'?900:2900) || price.recurring?.interval!=='month' || price.recurring?.interval_count!==1)
+        price.unit_amount!==expectedAmount || price.recurring?.interval!=='month' || price.recurring?.interval_count!==1)
       return reply(503,{error:'Price configuration mismatch'});
     const {data:reservation,error:reserveError}=await admin.rpc('arise_billing_reserve',{org,requested_plan:plan});
     if (reserveError) return reply(409,{error:'Existing subscription or checkout pending'});
@@ -101,7 +128,7 @@ Deno.serve(async req=>{
       if (error || !saved) throw new Error('Customer save failed');
       customer=saved;
     }
-    const params=new URLSearchParams({mode:'subscription',customer,'line_items[0][price]':cfg.prices[plan],
+    const params=new URLSearchParams({mode:'subscription',customer,'line_items[0][price]':priceId,
       'line_items[0][quantity]':'1',client_reference_id:org,'subscription_data[metadata][organization_id]':org,
       'subscription_data[metadata][plan]':plan,expires_at:String(reservation.expires),
       success_url:'https://ariseflow.org/?billing=success',cancel_url:'https://ariseflow.org/?billing=cancel'});

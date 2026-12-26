@@ -9,7 +9,7 @@ const source=fs.readFileSync(require('node:path').join(__dirname,'../supabase/fu
 function load(env={}, overrides={}) {
   let handler;
   const ctx={Deno:{env:{get:k=>env[k]},serve:f=>handler=f},createClient:()=>({}),
-    crypto,TextEncoder,URLSearchParams,Response,Request,AbortSignal,fetch,Date,...overrides};
+    crypto,TextEncoder,TextDecoder,URLSearchParams,Response,Request,AbortSignal,fetch,Date,...overrides};
   vm.createContext(ctx);
   vm.runInContext(stripTypeScriptTypes(source),ctx);
   return {ctx,handler};
@@ -40,6 +40,19 @@ test('deployed webhook verifier rejects tampering and stale signatures',async()=
   assert.equal(await ctx.validSignature(raw,`t=${t},v1=${sig}`,secret),true);
   assert.equal(await ctx.validSignature(raw+' ',`t=${t},v1=${sig}`,secret),false);
   assert.equal(await ctx.validSignature(raw,`t=${t-600},v1=${sig}`,secret),false);
+});
+
+test('webhook rejects oversized bodies before signature verification',async()=>{
+  const {handler}=load({STRIPE_MODE:'test',STRIPE_SECRET_KEY:'sk_test_example',STRIPE_WEBHOOK_SECRET:'whsec_example',
+    STRIPE_PRICE_PRO:'price_pro',STRIPE_PRICE_TEAM:'price_team'});
+  const res=await handler(new Request('https://example.test',{method:'POST',headers:{'Stripe-Signature':'t=1,v1=bad'},
+    body:'é'.repeat(500001)}));
+  assert.equal(res.status,413);
+});
+
+test('webhook body reader preserves multibyte content',async()=>{
+  const {ctx}=load();
+  assert.equal(await ctx.readWebhookBody(new Request('https://example.test',{method:'POST',body:'Hello café'})),'Hello café');
 });
 
 test('checkout builds a subscription session with a restricted key',async()=>{
